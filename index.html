@@ -4,10 +4,10 @@
 <title>Для тебя</title>
 <meta name="claude:search" content="Анимированная роза из букв, которая распускается и рассыпается, с окном кода внизу. Открытка «для тебя».">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#190a12}
+html,body{margin:0;height:100%;overflow:hidden;background:#010205}
 canvas{position:fixed;inset:0;width:100%;height:100%}
 #h{position:fixed;top:calc(env(safe-area-inset-top,0px) + 4%);width:100%;text-align:center;color:#e8d5dc;font:300 22px system-ui,sans-serif;letter-spacing:1px}
-#w{position:fixed;left:3%;right:3%;bottom:calc(env(safe-area-inset-bottom,0px) + 2%);height:23%;max-width:560px;margin:auto;background:#121016;border:1px solid #2a232e;border-radius:14px;overflow:hidden;font:11px/17px ui-monospace,Menlo,monospace;color:#b9b3c4}
+#w{display:none;position:fixed;left:3%;right:3%;bottom:calc(env(safe-area-inset-bottom,0px) + 2%);height:23%;max-width:560px;margin:auto;background:#121016;border:1px solid #2a232e;border-radius:14px;overflow:hidden;font:11px/17px ui-monospace,Menlo,monospace;color:#b9b3c4}
 #t{padding:8px 12px;color:#6d6775}#t b{letter-spacing:2px;color:#e0445a}
 #c{margin:0;padding:0 10px;white-space:pre}#c i{font-style:normal;color:#e06c9f}
 </style></head><body>
@@ -47,43 +47,66 @@ def main():
         screen.flip(fps=60)`.split("\n");
 const cv=document.getElementById("cv"),g=cv.getContext("2d"),H=document.getElementById("h"),C=document.getElementById("c");
 let W,Ht,cell,N=92,R;
-function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;Ht=innerHeight;cv.width=W*d;cv.height=Ht*d;g.setTransform(d,0,0,d,0,0);R=Math.min(W*.45,Ht*.27);cell=R*2.1/N}
+function size(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;Ht=innerHeight;cv.width=W*d;cv.height=Ht*d;g.setTransform(d,0,0,d,0,0);R=Math.min(W*.45,Ht*.25);cell=R*2.1/N}
 size();onresize=size;
 const z=new Float32Array(N*N),col=new Uint8Array(N*N),pal=[];
 for(let i=0;i<32;i++){const s=i/31;pal.push(`rgb(${70+185*s|0},${8+170*s*s*s|0},${28+160*s*s|0})`)}
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 function flower(t){
- z.fill(-1e9);const b=ease((t-.7)/4.3),yaw=t*.25,pitch=.42,cp=Math.cos(pitch),sp=Math.sin(pitch),grow=.25+.75*ease(t/3.5);
+ z.fill(-1e9);const b=ease((t-.7)/4.3),yaw=t*.45,pitch=.58,cp=Math.cos(pitch),sp=Math.sin(pitch),grow=.25+.75*ease(t/3.5);
  LAYERS.forEach(([k,len],l)=>{for(let i=0;i<k;i++){
   const phi=2*Math.PI*i/k+l*.9+yaw,cf=Math.cos(phi),sf=Math.sin(phi),tilt=1.45+(1.2-l*.21-1.45)*b;
   for(let a=0;a<=46;a++){const u=a/46,el=tilt-(l>2?.9:.3)*u*u*b,
    r=.06+u*len*Math.cos(el),h=u*len*Math.sin(el),wd=len*.72*Math.pow(Math.sin(Math.PI*Math.min(u*.8+.03,1)),.55)*(.45+.55*b);
    for(let c=-24;c<=24;c++){const v=c/24,round=1-.22*v*v*u*u,
-    s=v*wd,x=(cf*r*round-sf*s)*grow,y=(sf*r*round+cf*s)*grow,hh=(h+.2*v*v*len)*grow;
+    s=v*wd,x=(cf*r*round-sf*s)*grow,y=(sf*r*round+cf*s)*grow,hh=(h+.3*v*v*len)*grow;
     const sy=y*cp-hh*sp,dep=hh*cp+y*sp,px=(x*.98+1.05)/2.1*N|0,py=(sy*.98+1.15)/2.1*N|0;
     if(px<0||py<0||px>=N||py>=N)continue;const q=py*N+px;
     if(dep>z[q]){z[q]=dep;
-     const rim=(u>.93||Math.abs(v)>.91)?.34:0,light=.14+.48*u-.16*v-.1*sf+rim;
+     const rim=(u>.92||Math.abs(v)>.89)?.46:0,light=.06+.5*u-.16*v-.1*sf+rim;
      col[q]=Math.max(0,Math.min(31,light*31|0))}
    }}
- }})}
+ }})
+ const base=col.slice();
+ for(let y=4;y<N-4;y++)for(let x=4;x<N-4;x++){const q=y*N+x;if(z[q]<-1e8)continue;
+  let ao=0;for(const o of [-2,2,-2*N,2*N,-4*N-4,-3*N-3]){const d=z[q+o]-z[q];if(d>.025)ao+=Math.min(d,.2)}
+  col[q]=Math.max(0,Math.min(31,base[q]*(.85+.35*(1-x/N)+.2*(1-y/N))+z[q]*7-ao*34))}}
 const petals=Array.from({length:28},()=>({x:Math.random(),y:Math.random(),s:2+Math.random()*4,v:.02+Math.random()*.04}));
 let parts=null,start=performance.now(),last=start,line=-1;
+let sc=[];
+function stem(t,cx,cy){
+ const g0=ease(t/2.5),y0=cy+R*.95,y1=Ht*.97,top=y0+(cy+R*.6-y0)*ease((t-2.4)/2),yaw=(t-2.5)*.45,st=cell*.6,m=new Map();
+ const put=(X,Y,Z,s)=>{const rx=X*Math.cos(yaw)-Z*Math.sin(yaw),rz=X*Math.sin(yaw)+Z*Math.cos(yaw),
+   i=Math.round((cx+rx)/cell),j=Math.round((Y+rz*.5)/cell),key=i+","+j,o=m.get(key);
+  if(!o||rz>o.d){s=Math.max(0,Math.min(1,s));m.set(key,{d:rz,x:i*cell,y:j*cell,ch:WORD[((i+j*3)%WORD.length+WORD.length)%WORD.length],c:`rgb(${18+120*s*s|0},${45+175*s|0},${28+85*s|0})`})}};
+ const bend=y=>Math.sin((y-top)/(y1-top)*3.1)*R*.14;
+ for(let y=y1;y>y1-(y1-top)*g0;y-=st)for(let a=0;a<6.28;a+=.35){const w=R*.055,n=a+yaw;
+  put(bend(y)+Math.cos(a)*w,y,Math.sin(a)*w,.12+.75*Math.max(0,-.6*Math.cos(n)+.8*Math.sin(n)))}
+ [[.62,Math.PI],[.4,0]].forEach(([k,phi])=>{const len=R*.85*ease((t-1.2-(1-k))/2),by=top+(y1-top)*k;if(len<cell)return;
+  const cf=Math.cos(phi),sf=Math.sin(phi);
+  for(let a=0;a<=len;a+=st){const u=a/len,half=Math.pow(Math.sin(Math.PI*u),.8)*len*.28;
+   for(let q=-half;q<=half;q+=st){const v=half?q/half:0,hh=a*.45-u*u*len*.22+Math.abs(v)*half*.45;
+    put(bend(by)+cf*a-sf*q,by-hh,sf*a+cf*q,Math.abs(v)<.12?.95:.38+.3*u-.22*v*Math.cos(phi+yaw)+(Math.abs(v)>.85?.2:0))}}});
+ sc=[...m.values()];for(const p of sc){g.fillStyle=p.c;g.fillText(p.ch,p.x,p.y)}
+}
 function frame(now){
  const t=(now-start)/1000%15,dt=Math.min(.05,(now-last)/1000);last=now;
- const cx=W/2,cy=Ht*.42,ox=cx-N*cell/2,oy=cy-N*cell/2;
- const bg=g.createRadialGradient(cx,cy,0,cx,cy,Ht*.6);bg.addColorStop(0,"#4a0f28");bg.addColorStop(1,"#190a12");
+ const cx=W/2,cy=Ht*.38,ox=cx-N*cell/2,oy=cy-N*cell/2;
+ const bg=g.createRadialGradient(cx,cy,0,cx,cy,Ht*.6);bg.addColorStop(0,"#0b142b");bg.addColorStop(1,"#010205");
  g.fillStyle=bg;g.fillRect(0,0,W,Ht);
  g.fillStyle="#d9466f";for(const p of petals){p.y=(p.y+p.v*dt)%1;g.globalAlpha=.45;g.beginPath();g.ellipse((p.x+Math.sin(now/900+p.s)*.02)*W,p.y*Ht,p.s,p.s*.6,p.s,0,7);g.fill()}
  g.globalAlpha=1;g.font=`bold ${cell*1.45}px monospace`;g.textAlign="center";g.textBaseline="middle";
- if(t<10.6){parts=null;flower(t);
+ if(t<10.6){parts=null;stem(t,cx,cy);flower(Math.max(0,t-2.5));
+  const k=ease((t-2.4)/2),ay=cy+R*.95;g.save();g.translate(cx,ay);g.scale(k,k);g.translate(-cx,-ay);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const q=y*N+x;if(z[q]<-1e8)continue;
-   const center=Math.hypot(x-N*.5,y-N*.45)<2.5&&t>4;
+   const center=Math.hypot(x-N*.5,y-N*.45)<2.5&&t>6;
    g.fillStyle=center?"#f0c14b":pal[col[q]];g.fillText(WORD[(x+y*3)%WORD.length],ox+x*cell,oy+y*cell)}
+  g.restore();
  }else{
-  if(!parts){parts=[];for(let q=0;q<N*N;q++)if(z[q]>-1e8)parts.push({x:ox+(q%N)*cell,y:oy+(q/N|0)*cell,vx:Math.random()*40-10,vy:Math.random()*40-30,c:col[q],ch:WORD[(q%N+(q/N|0)*3)%WORD.length]})}
+  if(!parts){parts=[];for(let q=0;q<N*N;q++)if(z[q]>-1e8)parts.push({x:ox+(q%N)*cell,y:oy+(q/N|0)*cell,vx:Math.random()*40-10,vy:Math.random()*40-30,c:pal[col[q]],ch:WORD[(q%N+(q/N|0)*3)%WORD.length]})}
+  if(sc.length){for(const p of sc)parts.push({x:p.x,y:p.y,vx:Math.random()*40-10,vy:Math.random()*40-30,c:p.c,ch:p.ch});sc=[]}
   g.globalAlpha=Math.max(0,1-(t-10.6)/2.6);
-  for(const p of parts){p.vx+=60*dt;p.vy+=(Math.random()-.5)*120*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;g.fillStyle=pal[p.c];g.fillText(p.ch,p.x,p.y)}
+  for(const p of parts){p.vx+=60*dt;p.vy+=(Math.random()-.5)*120*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;g.fillStyle=p.c;g.fillText(p.ch,p.x,p.y)}
   g.globalAlpha=1}
  const title="для тебя:".slice(0,Math.max(0,(t-.3)*8|0));H.textContent=title+(now%900<450?"|":"\u2007");
  const n=Math.min(src.length-8,t/13*src.length|0);
